@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NANA — um site de fã (minha visão de leitora)</title>
+  <meta name="description" content="Site estático feito por fã sobre NANA (Ai Yazawa): universo, personagens, acontecimentos e opiniões — escrito na voz de uma leitora." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Playfair+Display:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0b10;
+      --panel:#12121a;
+      --ink:#eaeaf0;
+      --muted:#a7a7b3;
+      --brand:#ff2e63; /* rosa forte lembrando o logo de NANA */
+      --accent:#7f5af0;
+      --ok:#2cb67d;
+      --warn:#f5a524;
+      --danger:#ef476f;
+      --ring: 0 0 0 3px rgba(127,90,240,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:linear-gradient(180deg, #0b0b10 0%, #12121a 100%); color:var(--ink);
+      font: 400 16px/1.6 Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      letter-spacing:.2px;
+    }
+    .container{max-width:1100px;margin:0 auto;padding:24px}
+    header.hero{position:relative; padding:64px 24px 32px; overflow:hidden}
+    header.hero::before{
+      content:""; position:absolute; inset:-20% -20% auto auto; height:340px; width:340px;
+      background:radial-gradient( circle at 30% 30%, rgba(127,90,240,.25), transparent 60%),
+                 radial-gradient( circle at 70% 70%, rgba(255,46,99,.25), transparent 60%);
+      filter:blur(30px); transform:rotate(12deg);
+    }
+    nav.top{
+      display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap
+    }
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{
+      width:42px; height:42px; border-radius:12px; background:
+        conic-gradient(from 210deg, var(--brand), var(--accent));
+      box-shadow: 0 6px 24px rgba(255,46,99,.25), inset 0 0 0 2px rgba(255,255,255,.1);
+    }
+    h1.title{margin:0; font:800 34px/1 Playfair Display, serif; letter-spacing:.5px}
+    .subtitle{margin:6px 0 0; color:var(--muted)}
+    .controls{display:flex; gap:8px; align-items:center}
+    button.btn{border:0; padding:10px 14px; border-radius:14px; background:var(--panel); color:var(--ink); cursor:pointer;
+      box-shadow:0 2px 8px rgba(0,0,0,.25); transition:transform .15s ease, background .2s ease}
+    button.btn:hover{transform:translateY(-1px)}
+    button.primary{background:linear-gradient(135deg, var(--brand), var(--accent));}
+    button.ghost{background:transparent; border:1px solid rgba(255,255,255,.12)}
+
+    /* layout */
+    .grid{display:grid; grid-template-columns: 260px 1fr; gap:24px; margin-top:24px}
+    aside.sidebar{position:sticky; top:16px; align-self:flex-start; background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.08); padding:16px; border-radius:16px}
+    .toc a{display:block; color:var(--ink); text-decoration:none; padding:8px 10px; border-radius:10px; opacity:.9}
+    .toc a:hover{background:rgba(255,255,255,.06)}
+    main.content{display:grid; gap:28px}
+
+    section.card{background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.08); border-radius:20px; padding:22px}
+    section.card h2{margin:0 0 8px; font:800 24px/1.2 Playfair Display, serif}
+    section.card p{margin:10px 0}
+
+    .tag{display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; background:rgba(127,90,240,.12); color:#d7cbff; font-size:12px; margin:4px 6px 4px 0}
+
+    .muted{color:var(--muted)}
+    .pill{border:1px solid rgba(255,255,255,.1); padding:6px 10px; border-radius:999px; font-size:12px}
+
+    /* Characters */
+    .people{display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:14px}
+    .person{background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02)); padding:16px; border-radius:16px; border:1px solid rgba(255,255,255,.08)}
+    .person h3{margin:4px 0 6px; font:800 18px/1.2 Playfair Display, serif}
+    .person small{color:var(--muted)}
+    .meter{height:8px; background:rgba(255,255,255,.08); border-radius:999px; overflow:hidden}
+    .meter > i{display:block; height:100%; background:linear-gradient(90deg, var(--brand), var(--accent))}
+
+    .search{display:flex; gap:8px; align-items:center; background:rgba(255,255,255,.04); padding:8px 10px; border-radius:12px; border:1px solid rgba(255,255,255,.08)}
+    .search input{flex:1; background:transparent; border:0; color:var(--ink); outline:none}
+
+    /* Timeline */
+    .timeline{position:relative; padding-left:20px}
+    .timeline::before{content:""; position:absolute; left:8px; top:0; bottom:0; width:2px; background:rgba(255,255,255,.12)}
+    .event{position:relative; margin:12px 0; padding-left:14px}
+    .event::before{content:""; position:absolute; left:-1px; top:7px; width:10px; height:10px; border-radius:999px; background:linear-gradient(135deg, var(--brand), var(--accent)); box-shadow:0 0 0 3px rgba(127,90,240,.2)}
+    .event h4{margin:0 0 4px}
+
+    /* Spoiler */
+    details.spoiler{background:rgba(255,255,255,.03); border:1px dashed rgba(255,255,255,.15); padding:12px 14px; border-radius:12px}
+    details.spoiler > summary{cursor:pointer; color:#ffd1e0}
+    details.spoiler[open]{border-style:solid}
+
+    /* Quote */
+    blockquote{margin:10px 0; padding:12px 14px; background:rgba(255,255,255,.03); border-left:3px solid var(--brand); border-radius:8px}
+
+    /* Footer */
+    footer{opacity:.8; padding:32px 0 24px}
+
+    /* Responsive */
+    @media (max-width: 900px){ .grid{grid-template-columns: 1fr} aside.sidebar{position:static} }
+
+    /* Light theme */
+    body.light{
+      --bg:#ffffff; --panel:#f6f6fb; --ink:#0d0e12; --muted:#505061;
+      background:linear-gradient(180deg, #fff 0%, #f6f6fb 100%);
+    }
+    body.light header.hero::before{filter:blur(50px); opacity:.65}
+    body.light .toc a:hover{background:rgba(0,0,0,.05)}
+  </style>
+</head>
+<body>
+  <header class="hero container">
+    <nav class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1 class="title">NANA — meu diário de leitora</h1>
+          <p class="subtitle">Um cantinho de fã para falar do universo de <strong>NANA</strong> (Ai Yazawa): personagens, acontecimentos e tudo o que senti lendo e assistindo.</p>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn ghost" id="themeToggle" title="Alternar tema">🌙/☀️</button>
+        <button class="btn" id="spoilerToggle" title="Abrir/fechar spoilers">🙈 Spoilers</button>
+        <a class="btn primary" href="#comece-aqui">Começar</a>
+      </div>
+    </nav>
+    
+    <div style="margin-top:22px" class="tags">
+      <span class="tag">#romance</span>
+      <span class="tag">#música</span>
+      <span class="tag">#amizade</span>
+      <span class="tag">#Tóquio</span>
+      <span class="tag">#punk</span>
+    </div>
+  </header>
+
+  <div class="container grid">
+    <aside class="sidebar">
+      <strong style="display:block; margin-bottom:8px">Navegação</strong>
+      <div class="toc" id="toc">
+        <a href="#comece-aqui">Comece aqui</a>
+        <a href="#universo">Universo & temas</a>
+        <a href="#personagens">Personagens</a>
+        <a href="#acontecimentos">Acontecimentos (linha do tempo)</a>
+        <a href="#opinioes">Minhas opiniões</a>
+        <a href="#citacoes">Citações favoritas</a>
+        <a href="#trilha">Trilha sonora</a>
+        <a href="#teorias">Teorias & perguntas</a>
+        <a href="#faq">FAQ de fã para fã</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="card" id="comece-aqui">
+        <h2>Comece aqui</h2>
+        <p>Eu descobri <strong>NANA</strong> num momento em que minhas amizades estavam mudando e, talvez por isso, a história bateu mais forte. Duas jovens com o mesmo nome seguindo para Tóquio por motivos bem diferentes — e esbarrando uma na vida da outra — me lembraram que crescer dói, mas também ilumina.</p>
+        <p>Este site é a minha visão de leitora/espectadora: um guia afetivo do universo, das bandas, dos amores tortos, das escolhas e das feridas que Ai Yazawa abre e, às vezes, não fecha. Tem <em>spoilers</em> — mas você controla quando abrir.</p>
+        <div class="pill">Dica: use o botão “🙈 Spoilers” no topo para abrir/fechar tudo de uma vez.</div>
+      </section>
+
+      <section class="card" id="universo">
+        <h2>Universo & temas</h2>
+        <p>Para mim, <strong>NANA</strong> é menos sobre “quem fica com quem” e mais sobre <em>como nos tornamos quem somos</em> quando a vida nos empurra. Tóquio é o palco elétrico: apartamentos apertados, trens tardios, bares cheios de fumaça e palcos pequenos onde os sonhos soam mais alto que as contas a pagar.</p>
+        <ul>
+          <li><strong>Amizade feminina:</strong> a ponte (e às vezes o abismo) entre duas Nanas.</li>
+          <li><strong>Amor & dependência:</strong> quando carinho vira vício, e vice‑versa.</li>
+          <li><strong>Música como identidade:</strong> punk, pop, fama e os preços invisíveis.</li>
+          <li><strong>Escolhas adultas:</strong> contrato, casamento, carreira e as “versões” de nós mesmas.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="personagens">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap">
+          <h2 style="margin:0">Personagens</h2>
+          <div class="search" style="min-width:260px">
+            <input id="searchPeople" placeholder="Buscar personagem ou banda…" aria-label="Buscar personagem" />
+            <span class="pill">Ctrl/⌘ + K</span>
+          </div>
+        </div>
+        <p class="muted">Clique para abrir comentários com <em>spoilers</em>.</p>
+        <div class="people" id="people">
+          <!-- Cards gerados via JS -->
+        </div>
+      </section>
+
+      <section class="card" id="acontecimentos">
+        <h2>Acontecimentos — uma linha do tempo afetiva</h2>
+        <p class="muted">Momentos que, para mim, mudam o rumo da história. Cheque os detalhes para ler os meus comentários e dores com <em>spoilers</em>.</p>
+        <div class="timeline" id="timeline">
+          <!-- Eventos via JS -->
+        </div>
+      </section>
+
+      <section class="card" id="opinioes">
+        <h2>Minhas opiniões (sem filtro)</h2>
+        <ul>
+          <li><strong>Takumi</strong>: um personagem brilhante e incômodo; representa a sedução do controle. Eu o detesto e admiro ao mesmo tempo.</li>
+          <li><strong>Ren</strong>: o rockstar que tenta equilibrar o passado e o presente — e me faz pensar sobre vícios que disfarçam ausências.</li>
+          <li><strong>Nana O.</strong>: força como armadura; quando ela racha, a humanidade aparece.</li>
+          <li><strong>Hachi</strong>: chamada de “ingênua”, mas para mim é a bússola emocional da obra. Ela sente primeiro; entende depois.</li>
+        </ul>
+        <blockquote>“NANA me ensinou que algumas escolhas certas doem mais do que alguns erros confortáveis.”</blockquote>
+      </section>
+
+      <section class="card" id="citacoes">
+        <h2>Citações favoritas</h2>
+        <p class="muted">Transcrevi trechos que me marcaram (sem trechos longos demais). São paráfrases/lembranças de leitora, não traduções oficiais.</p>
+        <ul>
+          <li>“Às vezes, o palco é o único lugar onde eu consigo respirar.” — (sobre a Nana O.)</li>
+          <li>“Ser adulta é pagar o preço de cada sim e cada não.” — (Hachi, em espírito)</li>
+          <li>“Se a gente tivesse se conhecido em outra estação, teria sido diferente?” — (pergunta que fica)</li>
+        </ul>
+      </section>
+
+      <section class="card" id="trilha">
+        <h2>Trilha sonora (para entrar no clima)</h2>
+        <p class="muted">Coloque aqui links da sua própria playlist no Spotify/YouTube. Abaixo, só exemplos (sem mídia incorporada por direitos autorais).</p>
+        <ul>
+          <li>Black Stones (BLASt) — sons crus, energia que dá coragem.</li>
+          <li>TRAPNEST — pop brilhante com sombras por trás.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="teorias">
+        <h2>Teorias & perguntas que não me deixam</h2>
+        <ul>
+          <li>Fama x intimidade: dá para ter os dois sem se perder?</li>
+          <li>Quem “criou” quem: as Nanas se completam ou se consomem?</li>
+          <li>Destino ou decisão: quantos encontros foram acaso e quantos foram escolha?</li>
+        </ul>
+      </section>
+
+      <section class="card" id="faq">
+        <h2>FAQ de fã para fã</h2>
+        <details>
+          <summary>Preciso ler o mangá e ver o anime?</summary>
+          <p>Eu recomendaria os dois. O anime dá som e cor às bandas; o mangá aprofunda olhares e silêncios.</p>
+        </details>
+        <details>
+          <summary>Tem final?</summary>
+          <p>Há hiatos e incertezas. Para mim, faz parte do comentário da obra sobre a vida: algumas histórias ficam abertas.</p>
+        </details>
+        <details>
+          <summary>É só romance?</summary>
+          <p>Não. É sobre amizade, ambição, identidade e as versões de nós mesmas diante do amor.</p>
+        </details>
+      </section>
+
+      <footer class="muted">
+        Feito com ❤ por uma leitora. Este é um site de fã, sem fins comerciais. Marcas e personagens pertencem às suas respectivas autoras/editoras.
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // ---- Preferências: tema e spoilers ----
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+    const spoilerToggle = document.getElementById('spoilerToggle');
+
+    const prefTheme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    if(prefTheme==='light') body.classList.add('light');
+
+    themeToggle.addEventListener('click', ()=>{
+      body.classList.toggle('light');
+      localStorage.setItem('theme', body.classList.contains('light') ? 'light' : 'dark');
+    });
+
+    // Abre/fecha todos os detalhes de spoiler
+    spoilerToggle.addEventListener('click', ()=>{
+      const all = document.querySelectorAll('details');
+      const someClosed = Array.from(all).some(d=>!d.open);
+      all.forEach(d=> d.open = someClosed);
+    });
+
+    // ---- Personagens ----
+    const peopleData = [
+      {
+        name:'Nana Osaki (Nana O.)',
+        role:'Vocal da BLASt',
+        vibe:['punk','força','lealdade'],
+        impact:95,
+        notes:`Carrega o palco como se fosse armadura. Para mim, a personagem que mais tenta ser aço para esconder o quanto é vidro.`,
+        spoiler:`Relação com Ren me partiu. O jeito que a fama pesa sobre ela e como a amizade com Hachi vira porto/ferida… de tirar o fôlego.`
+      },
+      {
+        name:'Nana Komatsu (Hachi)',
+        role:'Coração da história',
+        vibe:['romance','esperança','crescimento'],
+        impact:92,
+        notes:`Chamada de “ingênua”, mas eu a vejo como quem sente primeiro e entende depois.`,
+        spoiler:`Suas escolhas amorosas dividem fãs, mas para mim mostram coragem de encarar consequências adultas.`
+      },
+      {
+        name:'Ren Honjo', role:'Guitarrista (TRAPNEST/BLASt)',
+        vibe:['carisma','vício','nostalgia'], impact:88,
+        notes:`O passado com Nana O. é gasolina e fósforo.`,
+        spoiler:`Os altos e baixos com a fama e vícios me deixaram apreensiva em cada capítulo que ele aparecia.`
+      },
+      { name:'Nobuo (Nobu)', role:'Guitarrista da BLASt',
+        vibe:['doçura','sonho'], impact:84,
+        notes:`A doçura que respira banda de garagem.`,
+        spoiler:`A relação com Hachi é o “e se?” que mora na minha cabeça.` },
+      { name:'Yasu', role:'Baterista / chão firme', vibe:['razão','lealdade'], impact:80,
+        notes:`Me lembra aquele amigo que segura o mundo quando tudo cai.`,
+        spoiler:`Às vezes, ser o adulto da sala tem um preço alto.` },
+      { name:'Shin', role:'Baixista', vibe:['talento','liberdade'], impact:78,
+        notes:`Garoto prodígio com sede de viver.`,
+        spoiler:`A busca por autonomia me doeu; a relação com Reira é tão bonita quanto complicada.` },
+      { name:'Reira', role:'Voz do TRAPNEST', vibe:['perfeccionismo','melancolia'], impact:85,
+        notes:`Brilho que esconde cansaço.`,
+        spoiler:`Me parte quando ela tenta caber em expectativas que nunca foram dela.` },
+      { name:'Takumi', role:'Banda/negócios', vibe:['controle','ambição'], impact:90,
+        notes:`Um personagem magnético e incômodo.`,
+        spoiler:`Para mim, ele encarna o preço de escolher estabilidade sobre espontaneidade.` },
+    ];
+
+    function personCard(p){
+      const vibeTags = p.vibe.map(t=>`<span class="tag">${t}</span>`).join('');
+      return `
+        <article class="person" data-name="${p.name.toLowerCase()}" data-role="${p.role.toLowerCase()}">
+          <h3>${p.name}</h3>
+          <small>${p.role}</small>
+          <div style="height:8px"></div>
+          <div class="meter" aria-label="Impacto para mim"><i style="width:${p.impact}%"></i></div>
+          <div style="margin-top:10px">${vibeTags}</div>
+          <p>${p.notes}</p>
+          <details class="spoiler">
+            <summary>Comentários com <strong>spoilers</strong></summary>
+            <p>${p.spoiler}</p>
+          </details>
+        </article>`
+    }
+
+    const people = document.getElementById('people');
+    people.innerHTML = peopleData.map(personCard).join('');
+
+    // Busca pessoas
+    const search = document.getElementById('searchPeople');
+    function filterPeople(q){
+      q = q.trim().toLowerCase();
+      document.querySelectorAll('.person').forEach(card=>{
+        const text = (card.dataset.name + ' ' + card.dataset.role).toLowerCase();
+        card.style.display = text.includes(q) ? '' : 'none';
+      });
+    }
+    search.addEventListener('input', e=> filterPeople(e.target.value));
+    window.addEventListener('keydown', (e)=>{
+      if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); search.focus(); }
+    })
+
+    // ---- Linha do tempo ----
+    const events = [
+      {title:'Duas Nanas no mesmo trem', note:'O acaso que vira destino — a faísca de tudo.', spoiler:'A forma como esse encontro define a rota emocional das duas é a minha parte favorita do início.'},
+      {title:'Apartamento 707', note:'Casa, banda e lar emprestado — onde rodinhas viram revoluções.', spoiler:'Cada festa e briga ali parece tatuagem.'},
+      {title:'BLASt ganha força', note:'O palco como terapia coletiva.', spoiler:'A química de palco da Nana O. me dá arrepios.'},
+      {title:'TRAPNEST no topo', note:'Brilho e solidão podem morar no mesmo camarim.', spoiler:'Reira brilhando e pagando preços que a gente não vê.'},
+      {title:'Escolhas da Hachi', note:'Ser adulta dói, mas define.', spoiler:'Eu respeito a coragem dela de escolher e arcar.'},
+      {title:'Quando a fama cobra', note:'Agenda, imprensa e silêncio entre amigos.', spoiler:'Para mim, a obra mostra que sucesso sem rede afetiva vira vazio.'},
+    ];
+
+    const timeline = document.getElementById('timeline');
+    timeline.innerHTML = events.map(ev => `
+      <div class="event">
+        <h4>${ev.title}</h4>
+        <p>${ev.note}</p>
+        <details class="spoiler"><summary>Ver meu comentário</summary><p>${ev.spoiler}</p></details>
+      </div>`).join('');
+
+    // ---- TOC: destacar seção visível ----
+    const observer = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        const id = entry.target.getAttribute('id');
+        const link = document.querySelector(`.toc a[href="#${id}"]`);
+        if(link){ link.style.fontWeight = entry.isIntersecting? '800':'400'; }
+      })
+    },{rootMargin:'-40% 0px -55% 0px', threshold:0.01});
+
+    document.querySelectorAll('main section.card').forEach(sec=> observer.observe(sec));
+
+    // Rolagem suave para âncoras
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', (e)=>{
+        const target = document.querySelector(a.getAttribute('href'));
+        if(target){ e.preventDefault(); target.scrollIntoView({behavior:'smooth', block:'start'}); }
+      });
+    });
+  </script>
+</body>
+</html>
